@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IL Market Terminal</string>
+    <string name="title_activity_main">IL Market Terminal</string>
+    <string name="package_name">dev.interstitiumlabs.terminal</string>
+    <string name="custom_url_scheme">dev.interstitiumlabs.terminal</string>
+</resources>

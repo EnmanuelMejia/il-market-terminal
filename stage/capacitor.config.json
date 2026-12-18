@@ -1,0 +1,1 @@
+{"appId":"dev.interstitiumlabs.terminal","appName":"IL Market Terminal","plugins":{"CapacitorHttp":{"enabled":true},"StatusBar":{"backgroundColor":"#000000","overlaysWebView":false,"style":"DARK"}},"webDir":"www"}

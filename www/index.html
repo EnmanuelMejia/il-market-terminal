@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IL Market Terminal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">IL</span>
+    <div class="brand-text">
+      <div class="brand-name">IL MARKET TERMINAL</div>
+      <div class="brand-sub">Interstitium Labs</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div id="provenance-badge" class="badge badge-demo">DEMO DATA</div>
+    <div class="clockline"><span id="clock-et">--:--:-- ET</span> · <span id="market-status">Session —</span></div>
+  </div>
+</header>
+
+<div class="cmdbar">
+  <span class="cmd-prompt">&gt;</span>
+  <input id="cmd-input" class="cmd-input" type="text"
+    placeholder="AAPL &lt;GO&gt; · AAPL GP · EURUSD CURNCY · GC COMDTY · MOV · TOP · WEI · HELP"
+    autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+  <button id="btn-cmd-go" class="btn btn-amber btn-sm">GO</button>
+</div>
+<div class="cmd-sub">
+  <div id="func-chips" class="chips cmd-chips"></div>
+  <div id="cmd-hint" class="cmd-hint">Command line: ticker + function. Data may be delayed — provenance is stamped on every screen.</div>
+</div>
+
+<main>
+  <!-- MONITOR (MON) -->
+  <section id="view-monitor" class="view active">
+    <div class="row between">
+      <h2><span class="fn-code">MON</span> Monitor</h2>
+      <button id="btn-mon-refresh" class="btn btn-amber btn-sm">Refresh</button>
+    </div>
+    <div class="tiles">
+      <div class="panel">
+        <div class="panel-head"><span>World Indices</span><button class="mini-btn" data-goto="wei">WEI &gt;</button></div>
+        <table class="tbl dense"><tbody id="mon-indices-body"><tr><td class="empty-cell">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>US Rates</span><span class="panel-note" id="mon-rates-note">FRED daily</span></div>
+        <table class="tbl dense"><tbody id="mon-rates-body"><tr><td class="empty-cell">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>Currencies</span><button class="mini-btn" data-goto="fxc">FXC &gt;</button></div>
+        <table class="tbl dense"><tbody id="mon-fx-body"><tr><td class="empty-cell">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>Commodities</span><button class="mini-btn" data-goto="cmd">CMD &gt;</button></div>
+        <table class="tbl dense"><tbody id="mon-cmd-body"><tr><td class="empty-cell">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>Crypto — Top 5</span><button class="mini-btn" data-goto="crypto">CRY &gt;</button></div>
+        <table class="tbl dense"><tbody id="mon-crypto-body"><tr><td class="empty-cell">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>Movers — Watchlist</span><button class="mini-btn" data-goto="movers">MOV &gt;</button></div>
+        <div class="movers-row">
+          <div class="mover-card"><span class="mover-label">Top gainer</span><strong id="mon-gainer">—</strong></div>
+          <div class="mover-card"><span class="mover-label">Top loser</span><strong id="mon-loser">—</strong></div>
+        </div>
+        <div class="panel-note pad">Full board: equities + crypto top 100 on MOV.</div>
+      </div>
+      <div class="panel panel-wide">
+        <div class="panel-head"><span>News Wire — Latest</span><button class="mini-btn" data-goto="news">TOP &gt;</button></div>
+        <div id="mon-news-list" class="wire-mini"><div class="empty">Loading headlines…</div></div>
+      </div>
+    </div>
+    <div class="stamp"><span id="mon-updated">Not refreshed yet</span> · <span id="mon-source">source: —</span></div>
+  </section>
+
+  <!-- WATCHLIST (W) -->
+  <section id="view-watchlist" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">W</span> Watchlist</h2>
+      <button id="btn-wl-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>Add a symbol</span></div>
+      <p class="card-sub">Resolved against the built-in directory first. Unknown symbols are accepted and queried exactly as typed — indexes use a caret (^GSPC), futures and FX keep their suffix (GC=F, EURUSD=X).</p>
+      <div class="row gap">
+        <input id="wl-add-input" class="input grow" type="text" placeholder="e.g. AAPL" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="btn-wl-add" class="btn btn-amber">Add</button>
+      </div>
+      <div id="wl-add-hint" class="hint"></div>
+    </div>
+    <div class="panel table-panel">
+      <table class="tbl grid">
+        <thead><tr><th>Symbol</th><th class="num">Last</th><th class="num">Chg</th><th class="num">%Chg</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th><th class="num">Volume</th><th>1D</th><th></th></tr></thead>
+        <tbody id="watchlist-body"><tr><td colspan="10" class="empty-cell">Watchlist is empty.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="stamp"><span id="wl-updated">Not refreshed yet</span> · <span id="wl-source">source: —</span></div>
+  </section>
+
+  <!-- DES (snapshot) -->
+  <section id="view-des" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">DES</span> Description</h2>
+      <button id="btn-des-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel">
+      <div class="row between top">
+        <div>
+          <div id="des-title" class="des-title">—</div>
+          <div id="des-sub" class="card-sub no-margin">Type a ticker in the command line — e.g. AAPL &lt;GO&gt;</div>
+        </div>
+        <div class="des-quote">
+          <div id="des-last" class="des-last">—</div>
+          <div id="des-chg" class="des-chg">—</div>
+        </div>
+      </div>
+      <div class="row gap wrap des-actions">
+        <button id="btn-des-gp" class="btn btn-amber btn-sm">GP — Chart</button>
+        <button id="btn-des-watch" class="btn btn-ghost btn-sm">+ Watchlist</button>
+      </div>
+      <canvas id="des-canvas" class="chart-canvas des-canvas" height="150"></canvas>
+      <div id="des-stats" class="stats-row"><div class="empty">No snapshot loaded yet.</div></div>
+      <div class="stamp"><span id="des-source">source: —</span></div>
+    </div>
+  </section>
+
+  <!-- CHART (GP) -->
+  <section id="view-chart" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">GP</span> Chart</h2>
+    </div>
+    <div class="panel">
+      <div class="row gap">
+        <input id="chart-symbol-input" class="input grow" type="text" value="AAPL" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="btn-chart-go" class="btn btn-amber">Load</button>
+      </div>
+      <div id="chart-chips" class="chips"></div>
+      <div class="row gap wrap range-row" id="chart-ranges">
+        <button class="btn btn-sm range-btn active" data-range="1D">1D</button>
+        <button class="btn btn-sm range-btn" data-range="5D">5D</button>
+        <button class="btn btn-sm range-btn" data-range="1M">1M</button>
+        <button class="btn btn-sm range-btn" data-range="3M">3M</button>
+        <button class="btn btn-sm range-btn" data-range="6M">6M</button>
+        <button class="btn btn-sm range-btn" data-range="1Y">1Y</button>
+        <button class="btn btn-sm range-btn" data-range="5Y">5Y</button>
+      </div>
+    </div>
+    <div class="panel chart-panel">
+      <div class="row between">
+        <div>
+          <div id="chart-title" class="card-title">AAPL</div>
+          <div id="chart-subtitle" class="card-sub no-margin">—</div>
+        </div>
+        <div id="chart-last" class="chart-last">—</div>
+      </div>
+      <canvas id="chart-canvas" class="chart-canvas" height="280"></canvas>
+      <div id="chart-stats" class="stats-row"></div>
+      <div class="stamp"><span id="chart-source">source: —</span></div>
+    </div>
+  </section>
+
+  <!-- MOVERS (MOV) -->
+  <section id="view-movers" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">MOV</span> Movers</h2>
+      <button id="btn-mov-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="tiles tiles-2">
+      <div class="panel table-panel">
+        <div class="panel-head"><span>Top Gainers</span></div>
+        <table class="tbl grid">
+          <thead><tr><th>Symbol</th><th class="num">Last</th><th class="num">%Chg</th></tr></thead>
+          <tbody id="mov-gainers-body"><tr><td colspan="3" class="empty-cell">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel table-panel">
+        <div class="panel-head"><span>Top Losers</span></div>
+        <table class="tbl grid">
+          <thead><tr><th>Symbol</th><th class="num">Last</th><th class="num">%Chg</th></tr></thead>
+          <tbody id="mov-losers-body"><tr><td colspan="3" class="empty-cell">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stamp"><span id="mov-updated">Not refreshed yet</span> · <span id="mov-source">source: —</span></div>
+  </section>
+
+  <!-- NEWS (TOP) -->
+  <section id="view-news" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">TOP</span> News Wire</h2>
+      <button id="btn-news-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div id="news-demo-note" class="demo-note hidden">DEMO headlines — live feeds unavailable. These are sample headlines bundled with the app, not current news.</div>
+    <div id="news-list" class="wire-list">
+      <div class="empty">Loading the wire…</div>
+    </div>
+    <div class="stamp"><span id="news-source">source: —</span></div>
+  </section>
+
+  <!-- WEI -->
+  <section id="view-wei" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">WEI</span> World Equity Indices</h2>
+      <button id="btn-wei-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel table-panel">
+      <table class="tbl grid">
+        <thead><tr><th>Index</th><th class="num">Last</th><th class="num">Chg</th><th class="num">%Chg</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th></tr></thead>
+        <tbody id="wei-body"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="stamp"><span id="wei-updated">Not refreshed yet</span> · <span id="wei-source">source: —</span></div>
+  </section>
+
+  <!-- FXC -->
+  <section id="view-fxc" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">FXC</span> Currencies</h2>
+      <button id="btn-fxc-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel table-panel">
+      <table class="tbl grid">
+        <thead><tr><th>Pair</th><th class="num">Last</th><th class="num">Chg</th><th class="num">%Chg</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th></tr></thead>
+        <tbody id="fxc-body"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="stamp"><span id="fxc-updated">Not refreshed yet</span> · <span id="fxc-source">source: —</span></div>
+  </section>
+
+  <!-- CMD -->
+  <section id="view-cmd" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">CMD</span> Commodities</h2>
+      <button id="btn-cmd-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel table-panel">
+      <table class="tbl grid">
+        <thead><tr><th>Contract</th><th class="num">Last</th><th class="num">Chg</th><th class="num">%Chg</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th></tr></thead>
+        <tbody id="cmd-body"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="stamp"><span id="cmd-updated">Not refreshed yet</span> · <span id="cmd-source">source: —</span> · CME ag contracts are quoted in US cents</div>
+  </section>
+
+  <!-- CRYPTO (CRY) -->
+  <section id="view-crypto" class="view">
+    <div class="row between">
+      <h2><span class="fn-code">CRY</span> Crypto</h2>
+      <button id="btn-crypto-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+    </div>
+    <div class="panel table-panel">
+      <table class="tbl grid">
+        <thead><tr><th>#</th><th>Coin</th><th class="num">Last</th><th class="num">24h %</th><th class="num">Mkt Cap</th><th class="num">Vol 24h</th><th></th></tr></thead>
+        <tbody id="crypto-body"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="stamp"><span id="crypto-updated">Not refreshed yet</span> · <span id="crypto-source">source: —</span></div>
+    <div class="panel">
+      <div class="row between">
+        <div class="card-title">Bitcoin ledger</div>
+        <button id="btn-ledger-btc-chart" class="btn btn-ghost btn-sm">Chart BTC-USD</button>
+      </div>
+      <div id="ledger-btc-stats" class="stats-row"><div class="empty">Loading on-chain stats…</div></div>
+      <div class="stamp"><span id="ledger-btc-src">source: —</span></div>
+    </div>
+    <div class="panel">
+      <div class="row between">
+        <div class="card-title">Ethereum ledger</div>
+        <button id="btn-ledger-eth-chart" class="btn btn-ghost btn-sm">Chart ETH-USD</button>
+      </div>
+      <div id="ledger-eth-stats" class="stats-row"><div class="empty">Loading on-chain stats…</div></div>
+      <div class="stamp"><span id="ledger-eth-src">source: —</span></div>
+    </div>
+  </section>
+
+  <!-- HELP / MENU -->
+  <section id="view-help" class="view">
+    <h2><span class="fn-code">HELP</span> Function Menu</h2>
+    <div class="panel table-panel">
+      <table class="tbl">
+        <thead><tr><th>Code</th><th>Function</th><th>What it does</th></tr></thead>
+        <tbody id="help-functions"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="card-title">Command line</div>
+      <p class="card-sub">Type a ticker and a function, then GO (or Enter): <b>AAPL</b> opens its DES snapshot, <b>AAPL GP</b> its chart, <b>EURUSD CURNCY</b> resolves the FX pair, <b>GC COMDTY</b> the gold future, <b>BTC CRYPTO</b> the crypto pair, <b>SPX INDEX</b> the S&amp;P 500. Bare codes — MOV, TOP, WEI, FXC, CMD, CRY, W, MON — open their screens directly.</p>
+    </div>
+    <div class="panel">
+      <div class="card-title">Where the numbers come from</div>
+      <p class="card-sub">Quotes and price history are fetched on this device from free public endpoints, with no account and no key: first the Yahoo Finance chart service, then — for quotes only — the Stooq daily file as a short, capped fallback. Crypto prices, market caps and supplies come from CoinGecko's free public API in a single batched call. US rates come from the Federal Reserve's FRED daily series (Yahoo yield indices as fallback). On-chain ledger stats come from mempool.space (Bitcoin) and Blockchair's public stats (Bitcoin fallback, Ethereum). Headlines come from the MarketWatch, CNBC and CoinDesk public RSS feeds. If a source is unreachable, the app shows the last good values it saved on this device and stamps them CACHED with the time they were saved; if there is nothing saved it falls back to a small bundled sample dataset and stamps it DEMO DATA.</p>
+      <p class="card-sub">The badge at the top always reflects the most recent refresh: LIVE, CACHED, or DEMO DATA. A value is never dressed up as live when it is not, and public data may be delayed — screens label delayed feeds as delayed.</p>
+    </div>
+    <div class="panel">
+      <div class="card-title">Please read</div>
+      <p class="card-sub">Data viewer only — not financial advice, and it does not execute trades. Prices from free public feeds can be delayed, revised, or temporarily unavailable; FRED rate series are daily observations published with a lag; day-change figures from the Stooq fallback are measured against that feed's open.</p>
+      <p class="card-sub">Session label: the OPEN / CLOSED line approximates the regular New York session (9:30–16:00, Monday–Friday, America/New_York) and does not account for exchange holidays or early closes. Everything is unlocked — there are no accounts, no tiers and nothing to buy inside the app.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="monitor">MON</button>
+  <button class="tab" data-view="watchlist">Watch</button>
+  <button class="tab" data-view="des">DES</button>
+  <button class="tab" data-view="chart">GP</button>
+  <button class="tab" data-view="movers">MOV</button>
+  <button class="tab" data-view="news">TOP</button>
+  <button class="tab" data-view="help">Menu</button>
+</nav>
+
+<footer class="app-footer">IL Market Terminal v2.0.0 · Built by Interstitium Labs</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/market.js"></script>
+<script src="js/command.js"></script>
+<script src="js/terminal.js"></script>
+</body>
+</html>
